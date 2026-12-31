@@ -5,7 +5,8 @@ Open `index.html` in a browser. It needs no server or installation. An internet 
 - `index.html`, `style.css`, `app.js`: the portal
 - `data.js`: the dataset records, made from the workbook
 - `catalog.jsonld`: the same records in DCAT, the W3C standard for data catalogues
-- `map.js`: district, river and coast shapes for the opening map
+- `map.js`: district, river and coast shapes for the opening map. Districts are from OpenStreetMap (ODbL)
+- `tools/build_map.py`: rebuilds the district shapes from Overture Maps
 - `tools/Tamil_Nadu_Geospatial_Dataset_Inventory.xlsx`: a copy of the inventory workbook
 - `tools/build_data.py`: turns the workbook into `data.js` and `catalog.jsonld`
 

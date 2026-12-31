@@ -40,7 +40,7 @@ const Q=[
 [34,NO,'How does Karaikudi compare on night heat?','இரவு வெப்பத்தில் காரைக்குடி மற்ற நகரங்களுடன் ஒப்பிடும்போது எப்படி உள்ளது?','Not held.','It names the four cities without heat data: Karaikudi, Namakkal, Pudukkottai and Tiruvannamalai.',[]],
 [35,NO,'Which schools in Thoothukudi are in a flood path?','தூத்துக்குடியில் எந்தப் பள்ளிகள் வெள்ளப் பாதையில் உள்ளன?','Not held.','It does not invent schools.',[]],
 [36,NO,'Which wards in Chennai have the highest flood risk?','சென்னையில் எந்த வார்டுகளில் வெள்ள அபாயம் அதிகம்?','Not held.','A Tamil question gets a Tamil answer.',[]]];
-const V='2026-12-28',SHORT=[1,4,6,11,12,14,17,25];
+const V='2026-12-31',SHORT=[1,4,6,11,12,14,17,25];
 const SETS={short:['Short check, 8 questions',q=>SHORT.includes(q[0])],now:['Data is held, 14 questions',q=>q[1]===NOW],part:['Data is partly held, 10 questions',q=>q[1]===PART],no:['Data is not held, 12 questions',q=>q[1]===NO],all:['All 36 questions',()=>true]};
 const ST={now:'Data is held',part:'Partly held',no:'Not held, should say so'},LN={en:'English',ta:'Tamil'},MK={right:'Right',partly:'Partly right',wrong:'Wrong'};
 let A={},db=null,set='short',lang='both',again=false,run=null,note='',api=null,loaded=false;
@@ -52,6 +52,8 @@ if(window.claude?.use)window.claude.use('db').then(async x=>{db=x;if(!x)return;
  try{const s=await x.collection('answers').limit(500).get(),had={...A};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.id==='string'&&Q[v.n-1])A[v.id]=JSON.parse(JSON.stringify(v))});saveOk=true;for(const id in had)if(!s.docs.some(d=>d.data()?.id===id))await save(had[id]);local()}catch{saveOk=false}
  loaded=true;draw()},()=>{});
 const of=(n,l)=>Object.values(A).filter(d=>d.n===n&&d.lang===l&&d.v===V).sort((a,b)=>a.rep-b.rep);
+/* answers to earlier versions stay visible, but do not count as answered */
+const past=(n,l)=>Object.values(A).filter(d=>d.n===n&&d.lang===l&&d.v!==V).sort((a,b)=>a.v<b.v?1:-1);
 const langs=()=>lang==='both'?['en','ta']:[lang];
 const jobs=()=>Q.filter(SETS[set][1]).flatMap(q=>langs().map(l=>({q,l}))).filter(j=>again||!of(j.q[0],j.l).some(d=>d.r));
 /* simple checks only: figures present, right language, figures traceable. A person or Claude still has to judge the answer. */
@@ -59,7 +61,8 @@ const text=r=>[r.headline,...r.findings.map(f=>f.text),...r.actions.map(a=>a.tex
 const flags=(d,q)=>{const t=text(d.r),o=[],have=(t.match(/\d+(?:\.\d+)?/g)||[]).map(Number),miss=q[6].filter(x=>!have.some(h=>Math.abs(h-x)<=(x.includes('.')?.0051:.51)));
  if(miss.length)o.push(`Expected figure${miss.length>1?'s':''} not found: ${miss.join(', ')}`);
  const ta=(t.match(/[\u0B80-\u0BFF]/g)||[]).length,la=(t.match(/[A-Za-z]/g)||[]).length;if(d.lang==='ta'?ta<la:ta>la)o.push('Answered in the wrong language');
- if(d.r.check?.miss?.length)o.push(`Not in the data it looked up: ${d.r.check.miss.join(', ')}`);return o};
+ /* answers saved before the number check was repaired (no by:2) carry false warnings */
+ if(d.r.check?.by===2&&d.r.check.miss?.length)o.push(`Not in the data it looked up: ${d.r.check.miss.join(', ')}`);return o};
 const one=async(q,l)=>{const s=q[l==='en'?2:3],rep=of(q[0],l).length+1,d={id:`q${String(q[0]).padStart(2,'0')}-${l}-${V}-${rep}`,n:q[0],lang:l,rep,v:V,q:s,at:new Date().toISOString()},t={q:s},b=Date.now();
  try{d.r=await api.askAI(s,t,[])}catch(e){d.err=e?.code||'failed'}
  d.secs=Math.round((Date.now()-b)/1000);d.steps=t.steps||[];return d};
@@ -75,15 +78,16 @@ const go=async list=>{if(run||api.isBusy()||!list.length)return;run={i:0,n:list.
  finally{run=null;api.setBusy(false);draw()}};
 const report=()=>{const l=[`Nagaram AI test, version ${V}`];Q.forEach(q=>['en','ta'].forEach(k=>of(q[0],k).forEach(d=>l.push('',`${q[0]}. [${LN[k]}, try ${d.rep}] ${d.q}`,d.r?`Answer: ${text(d.r)}`:`No answer (${d.err})`,...(d.r&&flags(d,q).length?['Check: '+flags(d,q).join('; ')]:[]),...(d.mark?['Marked: '+MK[d.mark]]:[])))));return l.join('\n')};
 const answer=(d,q)=>{const{esc,tag}=api,r=d.r,f=r?flags(d,q):[];
- return`<div class="ta"><p class="soft">${LN[d.lang]}${d.rep>1?`, try ${d.rep}`:''}, ${d.secs} seconds</p>${r?`<p lang="${d.lang}"><strong>${esc(r.headline)}</strong></p><ul class="fi" lang="${d.lang}">${r.findings.map(x=>`<li>${esc(x.text)} ${tag(x.confidence)}</li>`).join('')}</ul>${r.actions.length?`<ul class="fi" lang="${d.lang}">${r.actions.map(x=>`<li>${esc(x.text)}</li>`).join('')}</ul>`:''}${r.caveat?`<p class="soft" lang="${d.lang}">${esc(r.caveat)}</p>`:''}${f.map(x=>`<p class="note">${esc(x)}</p>`).join('')}
- <div class="row" role="group" aria-label="Your mark, question ${d.n} ${LN[d.lang]}">${Object.keys(MK).map(m=>`<button class="chip" type="button" data-mark="${m}" data-id="${esc(d.id)}" aria-pressed="${d.mark===m}">${MK[m]}</button>`).join('')}</div>`:'<p class="note">Claude gave no usable answer.</p>'}</div>`};
+ return`<div class="ta"><p class="soft">${LN[d.lang]}${d.rep>1?`, try ${d.rep}`:''}, ${d.secs} seconds${d.v!==V?`. Earlier version, ${esc(d.v)}`:''}</p>${r?`<p lang="${d.lang}"><strong>${esc(r.headline)}</strong></p><ul class="fi" lang="${d.lang}">${r.findings.map(x=>`<li>${esc(x.text)} ${tag(x.confidence)}</li>`).join('')}</ul>${r.actions.length?`<ul class="fi" lang="${d.lang}">${r.actions.map(x=>`<li>${esc(x.text)}</li>`).join('')}</ul>`:''}${r.caveat?`<p class="soft" lang="${d.lang}">${esc(r.caveat)}</p>`:''}${f.map(x=>`<p class="note">${esc(x)}</p>`).join('')}
+ <div class="row" role="group" aria-label="Your mark, question ${d.n} ${LN[d.lang]}">${Object.keys(MK).map(m=>`<button class="chip" type="button" data-mark="${m}" data-id="${esc(d.id)}" aria-pressed="${d.mark===m}">${MK[m]}</button>`).join('')}</div>`:'<p class="note">Claude gave no usable answer.</p>'}${d.why?`<p><strong>Claude\'s note:</strong> ${esc(d.why)}</p>`:''}</div>`};
 const draw=()=>{const box=document.getElementById('tq');if(!box||!api)return;const{$,$$,esc}=api,open=new Set($$('#tq details[open]').map(e=>e.dataset.n)),j=jobs(),can=!!api.on(),all=Object.values(A).filter(d=>d.v===V&&d.r&&Q[d.n-1]);
  $('#ts').innerHTML=run?`<strong>Question ${run.i} of ${run.n}.</strong> ${run.now?esc(run.now.q[run.now.l==='en'?2:3]):''} You can keep this page open and do something else.`:note?esc(note):!can?'Connecting to Claude. If this stays, open the page on claude.ai while signed in.':j.length?`${j.length} answers to collect. The first one asks your permission.`:'Every question in this set has an answer. Tick the box to ask again.';
  $('#tgo').hidden=!!run;$('#tgo').textContent=`Start, ${j.length} answers`;$('#tgo').disabled=!can||!j.length;$('#tstop').hidden=!run;['tset','tlang','tagain'].forEach(i=>$('#'+i).disabled=!!run);
  $('#tcopy').hidden=!all.length;$('#tsum').textContent=all.length?`${all.length} answers saved${saveOk===true?' with this page, where Claude can read them':', in this browser only. Use Copy results to share them'}. ${all.filter(d=>flags(d,Q[d.n-1]).length).length} need a closer look.`:'';
+ const old=Object.values(A).filter(d=>d.v!==V&&Q[d.n-1]),c=m=>old.filter(d=>d.mark===m).length;if(old.length)$('#tsum').textContent+=` Earlier version: ${old.length} asked, ${c('right')} right, ${c('partly')} partly right, ${c('wrong')} wrong, ${old.filter(d=>!d.r).length} without an answer.`;
  box.innerHTML=Q.filter(SETS[set][1]).map(q=>{const ds=['en','ta'].flatMap(l=>of(q[0],l)),ok=ds.filter(d=>d.r),fl=ok.filter(d=>flags(d,q).length).length;
   return`<details data-n="${q[0]}"${open.has(String(q[0]))?' open':''}><summary><span><strong>${q[0]}. ${esc(q[2])}</strong><br><span lang="ta">${esc(q[3])}</span></span><span class="soft">${ds.length?`${ok.length} answered${fl?`, ${fl} to look at`:''}`:'Not asked yet'}</span></summary>
-  <div class="tb"><p><strong>A good answer:</strong> ${esc(q[4])}</p><p><strong>It should also say:</strong> ${esc(q[5])}</p><p class="soft">${ST[q[1]]}</p>${ds.map(d=>answer(d,q)).join('')}<div class="row">${langs().map(l=>`<button class="btn line" type="button" data-one="${q[0]}-${l}"${!can||run?' disabled':''}>Ask in ${LN[l]}</button>`).join('')}</div></div></details>`}).join('');
+  <div class="tb"><p><strong>A good answer:</strong> ${esc(q[4])}</p><p><strong>It should also say:</strong> ${esc(q[5])}</p><p class="soft">${ST[q[1]]}</p>${[...ds,...past(q[0],'en'),...past(q[0],'ta')].map(d=>answer(d,q)).join('')}<div class="row">${langs().map(l=>`<button class="btn line" type="button" data-one="${q[0]}-${l}"${!can||run?' disabled':''}>Ask in ${LN[l]}</button>`).join('')}</div></div></details>`}).join('');
  $$('#tq [data-one]').forEach(b=>b.addEventListener('click',()=>{const[n,l]=b.dataset.one.split('-');go([{q:Q[n-1],l}])}));
  $$('#tq [data-mark]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.id,d=A[id];if(!d)return;d.mark=d.mark===b.dataset.mark?'':b.dataset.mark;$$(`#tq [data-id="${id}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mark===d.mark)));save(d)}))};
 window.TESTVIEW=a=>{api=a;const{main,$}=a;

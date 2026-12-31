@@ -1,0 +1,13 @@
+aiohttp
+fsspec
+matplotlib
+numpy
+openpyxl
+pandas
+pyarrow
+rasterio
+s3fs
+scipy
+shapely>=2.1
+xarray
+zarr

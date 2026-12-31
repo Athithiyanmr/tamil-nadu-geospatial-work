@@ -2,6 +2,12 @@
 
 Dec 28, 2026
 
+> **Updates since 28 December 2026.** The text below is as written that day, except for the charts, which were redrawn for this copy.
+>
+> - The atlas now marks the MODIS Terra records as ended on 1 December 2026 (sections 2 and 12.2).
+> - Nagaram AI has had a first short live run: 8 questions in English and Tamil, and not every answer was fully right. The instructions were then improved, and the new version has not been tested yet. The run also showed that its number check raised false warnings, which is now repaired.
+> - The heat trends, station check, hotspot tests and city baseline were run again on 31 December 2026 from their sources and gave the same results.
+
 ## 1. Executive summary
 
 The main heat finding holds, but only for the whole year: the wording in circulation applies it to summer, where the evidence is weaker. I re-ran the trend tests, hotspot maps and exposure estimates from the atlas’s own 1 km files and checked them against weather stations and a second population map. Five statements need to change before more is built on them.
@@ -54,10 +60,9 @@ I used the atlas’s city files for 2003–2025 without changing them. The trend
 
 The nine cities without a clear summer rise are Dindigul, Erode, Hosur, Karur, Salem, Sivakasi, Thoothukudi, Tirunelveli and Vellore. For the whole year only Sivakasi is unclear.
 
-*Chart: Summer night warming is clear in 12 of 21 cities ("Clear" is judged after correcting for testing 21 cities at once)*
+![Summer night surface temperature trend for 21 cities with 95% intervals. Twelve are clear, from Coimbatore at 0.56 to Thanjavur at 0.35. Nine are not clear.](charts/summer-night-warming.svg)
 
-Night surface temperature trend, 2003 to 2025, °C per decade. Bars show 95% intervals for summer.\
-Summer, clear · Summer, not clear · Whole-year trend
+*Summer night warming is clear in 12 of 21 cities. "Clear" is judged after correcting for testing 21 cities at once.*
 
 The summer count also moves with the end year: 9 cities to 2020, 3 to 2023 and 12 to 2025. The whole-year count stays between 17 and 20 from 2020 onward.
 
@@ -67,11 +72,9 @@ The night result agrees with published work. A study of 141 Indian cities found 
 
 The daytime trend changes sign with the end year. Stopped at 2019 the median city warms 0.45 °C per decade; stopped at 2025 it cools 0.62. All 21 cities show the drop together, with mean daytime surface temperature 2.0 °C lower in 2021–2025 than in 2015–2019.
 
-*Chart: The day trend flips from +0.45 to −0.62 with the end year; the night trend holds (Trend by end year, 21 cities, my re-test of the atlas files)*
+![Median trend of 21 cities by the last year included. Night stays between 0.36 and 0.55. Day is 0.45 to 2019 and falls to minus 0.62 by 2025.](charts/trend-by-end-year.svg)
 
-Median trend of 21 cities from 2003 to the year shown, whole-year surface temperature, °C per decade\
-Night\
-Day
+*The day trend flips from +0.45 to −0.62 with the end year, while the night trend holds. Median of 21 cities, whole-year surface temperature.*
 
 Three explanations compete, and the data in hand cannot separate them:
 
@@ -473,16 +476,19 @@ Nagaram should compute answers from a checked database and let the language mode
 | Languages | Shared glossary of place names and technical terms; answer written in the asker’s language from the same structured result | The numbers cannot differ between Tamil and English |
 | Output | Text, table, chart and map from one result object | The map cannot contradict the text |
 
-*Diagram: Every number comes from a tested query, not from the language model (Proposed Nagaram AI flow; highlighted steps are where accuracy is enforced)*
+```mermaid
+flowchart TD
+  Q["Question in Tamil or English<br/>names matched against a shared glossary"] --> R["Language model chooses the route<br/>look up, rank, compare, map, explain, or say it is not held"]
+  R --> F["Fixed query functions<br/>12 to 15 tested calculations, read-only"]
+  R --> D["Document search<br/>returns the passage and page"]
+  F --> P[("PostGIS and raster store<br/>version, date and interval on each value")]
+  D --> A[("Atlas catalogue and policy library<br/>licence, owner and update cycle")]
+  P --> C["Check before showing<br/>number, unit, season, direction, freshness, certainty"]
+  A --> C
+  C --> O["Answer: text, table, chart and map<br/>from one result, with its source"]
+```
 
-Question in Tamil or English · Place names and technical terms are matched against a shared glossary\
-Language model chooses the route · Look up, rank, compare, map or explain; or say the data is not held\
-Fixed query functions · 12 to 15 tested calculations · Read-only, with limits\
-Document search · Keyword and meaning together · Returns the passage and page\
-PostGIS and raster store · City, ward and cell indicators · Version, date and interval on each value\
-Atlas catalogue and policy library · Licence, owner and update cycle · Blocks layers that may not be shown\
-Check before showing · Number, unit, season, direction, freshness and certainty must match the stored result\
-Answer: text, table, chart and map from one result, with its source
+*Proposed flow: every number comes from a tested query, not from the language model.*
 
 ### 8.3 Trust features to add
 
@@ -824,22 +830,7 @@ Times assume a team of two or three people and are planning estimates, not quota
 
 Two dates that cannot move shape the year: summer from March, and the north-east monsoon from October. The first is the only chance in 2027 to measure human heat, and the second is the test for flood maps.
 
-*Chart: The heat record and sensors must start before summer 2027 (Planned work by project, 2027; numbers are the ranks in section 11)*
-
-Summer\
-North-east monsoon\
-1 Heat record rebuild\
-12 Air temperature network\
-2 City profiles\
-6 Nagaram AI test bench\
-3 Lost tanks\
-4 Flood screening\
-9 Ward night heat\
-5 Cooling value\
-8 Access to services\
-7 Growth to 2035\
-10 Groundwater, into 2028\
-11 Coastal risk, into 2028
+The heat record and the sensors must start before summer 2027. The phases below give the order; the numbers are the ranks in section 11.
 
 ### 12.1 Phases
 

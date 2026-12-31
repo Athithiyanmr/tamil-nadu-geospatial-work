@@ -1405,8 +1405,8 @@
    "dcat:theme": "Satellite and Earth observation",
    "dcat:keyword": "Optical imagery",
    "dct:spatial": "Global",
-   "dct:temporal": "2000-present",
-   "dct:accrualPeriodicity": "Daily",
+   "dct:temporal": "2000 to 1 December 2026",
+   "dct:accrualPeriodicity": "Daily until December 2026",
    "dcat:landingPage": {
     "@id": "https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD09GA"
    },
@@ -3211,8 +3211,8 @@
    "dcat:theme": "Climate and meteorology",
    "dcat:keyword": "Land surface temperature",
    "dct:spatial": "Global",
-   "dct:temporal": "2000-present",
-   "dct:accrualPeriodicity": "Daily",
+   "dct:temporal": "2000 to 1 December 2026",
+   "dct:accrualPeriodicity": "Daily until December 2026",
    "dcat:landingPage": {
     "@id": "https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD11A1"
    },
@@ -3421,8 +3421,8 @@
    "dcat:theme": "Agriculture and natural resources",
    "dcat:keyword": "Agricultural productivity",
    "dct:spatial": "Global",
-   "dct:temporal": "2000-present",
-   "dct:accrualPeriodicity": "16-day",
+   "dct:temporal": "2000 to 1 December 2026",
+   "dct:accrualPeriodicity": "16-day until December 2026",
    "dcat:landingPage": {
     "@id": "https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD13Q1"
    },

@@ -1,8 +1,8 @@
 import pandas as pd,numpy as np,json,warnings
 from scipy import stats
 warnings.filterwarnings('ignore')
-G='/root/w/ghcn/' 
-import os;G=os.path.expanduser('~/w/ghcn/')
+
+import os;G=os.path.join(os.environ.get('GHCN_DIR','ghcn'),'')  # folder of the station CSV files
 st={'IN020040900':('Chennai airport','chennai'),'IN020031700':('Coimbatore airport','coimbatore'),'IN020130700':('Tiruchirappalli airport','trichy'),'IN020081700':('Madurai airport','madurai'),'IN020110800':('Salem','salem'),'IN020011100':('Vellore','vellore'),'IN020020300':('Cuddalore','cuddalore')}
 T=json.load(open('t1.json'));from load import SL
 yr=np.arange(2003,2026);R=[]
